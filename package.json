@@ -1,0 +1,6 @@
+{
+  "name": "orvex-games-bot",
+  "version": "1.0.0",
+  "scripts": { "start": "node bot.js" },
+  "engines": { "node": ">=18" }
+}
