@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090817">
+<title>Orvex Games</title>
+<style>
+:root{--text:#f7f5ff;--muted:#a6a2bd;--line:rgba(255,255,255,.13);--purple:#a984ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% 0%,rgba(111,65,205,.27),transparent 38%),radial-gradient(ellipse at 95% 35%,rgba(69,54,151,.19),transparent 35%),linear-gradient(160deg,#100d25 0%,#090817 55%,#0d0b1c 100%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{width:min(100%,520px);margin:0 auto;padding:20px 17px 118px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:5px 1px 25px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#b99aff,#7043d8);box-shadow:0 7px 25px rgba(139,91,255,.35),inset 0 1px 1px #ffffff80;font-weight:900;font-size:21px}
+.brand-name{font-weight:850;letter-spacing:1.6px;font-size:16px}.brand-sub{font-size:10px;color:#b9afd9;letter-spacing:2.5px;margin-top:2px}
+.top-actions{display:flex;gap:9px}
+.circle{width:42px;height:42px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.065);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:grid;place-items:center;font-size:18px;box-shadow:inset 0 1px 0 #ffffff12}
+.page{display:none;animation:pageIn .42s cubic-bezier(.2,.8,.2,1) both}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.greeting{margin:0 2px 18px}.eyebrow{font-size:11px;color:#b8a5ef;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+h1{font-size:28px;line-height:1.15;margin:7px 0 6px;letter-spacing:-.7px}.subtitle{margin:0;color:var(--muted);font-size:13px}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(202,177,255,.25);border-radius:27px;padding:21px 19px 19px;min-height:188px;background:linear-gradient(118deg,rgba(110,69,190,.48),rgba(47,34,91,.58) 58%,rgba(34,26,67,.7));box-shadow:0 18px 45px rgba(0,0,0,.24),inset 0 1px 0 #ffffff25}
+.hero:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-52px;top:-62px;background:radial-gradient(circle,#c6a7ff55 0%,#a16aff20 48%,transparent 70%)}
+.hero:after{content:"✦";position:absolute;right:31px;top:24px;color:#e3d3ff;font-size:26px;text-shadow:0 0 22px #d4b8ff}
+.hero-content{position:relative;z-index:1;max-width:275px}.hero-tag{display:inline-flex;padding:6px 10px;border-radius:30px;background:#ffffff18;border:1px solid #ffffff20;font-size:10px;color:#e8ddff;letter-spacing:1px}
+.hero h2{font-size:22px;line-height:1.15;margin:13px 0 7px}.hero p{font-size:12px;line-height:1.5;color:#d0c6e8;margin:0 0 15px}
+.primary{border:0;border-radius:14px;padding:11px 16px;font-weight:750;font-size:12px;background:linear-gradient(110deg,#c1a2ff,#8e65ed);color:#171027;box-shadow:0 6px 20px #986bff55}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 13px}.section-head h3{margin:0;font-size:16px}.small-link{border:0;background:transparent;color:#bba2ff;font-size:11px;padding:5px}
+.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}.game:active{transform:scale(.98)}.game{border-radius:20px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 #ffffff12;min-width:0}
+.game img{display:block;width:100%;aspect-ratio:1.45/1;object-fit:cover;background:#21183e}
+.game-info{padding:10px 11px 12px}.game-name{font-size:13px;font-weight:750}.game-type{font-size:10px;color:var(--muted);margin-top:4px}
+.quick{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:19px;padding:14px;margin-top:20px;background:rgba(255,255,255,.055);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.quick-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:#a77aff24;font-size:19px}.quick-text{flex:1}.quick-title{font-size:12px;font-weight:750}.quick-desc{font-size:10px;color:var(--muted);margin-top:4px}.chevron{font-size:20px;color:#c5b0ff}
+.friends-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:19px}
+.friends-head h1{margin-top:7px}.count-pill{margin-top:9px;padding:7px 11px;border-radius:30px;border:1px solid #b28aff45;background:#a77aff18;color:#d9c8ff;font-size:11px;white-space:nowrap}
+.search{width:100%;height:48px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.055);padding:0 15px;outline:none;font-size:13px;box-shadow:inset 0 1px 0 #ffffff0b}
+.search::placeholder{color:#89839f}.search option{background:#171329;color:#fff}.search:focus{border-color:#a984ff88;box-shadow:0 0 0 3px #a984ff18}
+.invite-card{margin-top:14px;padding:16px;border-radius:21px;border:1px solid rgba(183,146,255,.25);background:linear-gradient(115deg,rgba(112,72,184,.3),rgba(53,39,94,.35));display:flex;align-items:center;gap:13px}
+.invite-symbol{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;background:#c09aff25;font-size:22px}
+.invite-copy{flex:1;min-width:0}.invite-title{font-size:13px;font-weight:750}.invite-desc{font-size:10px;color:#c0b7d8;margin-top:4px;line-height:1.4}.invite-button{border:1px solid #d5c3ff55;border-radius:12px;background:#ffffff12;padding:9px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+.id-search-card{margin-top:15px;padding:15px;border:1px solid var(--line);border-radius:19px;background:rgba(255,255,255,.05)}.id-search-card strong{font-size:13px}.id-search-card p{font-size:10px;color:var(--muted);line-height:1.45;margin:5px 0 11px}.id-search-row{display:flex;gap:8px}.id-search-row input{min-width:0;flex:1}.id-result{font-size:11px;margin-top:10px;color:#d9c8ff;min-height:15px}.game-detail{display:none;margin-top:15px;padding:17px;border-radius:20px;border:1px solid #b28aff45;background:linear-gradient(130deg,#6e49a844,#33245188)}.game-detail.show{display:block}.game-detail h3{margin:0 0 5px;font-size:17px}.game-detail p{font-size:11px;color:var(--muted);margin:0 0 13px}.mode-list{display:grid;gap:9px}.mode-button{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff0b}.mode-button span:first-child{font-size:21px}.mode-button b{display:block;font-size:12px}.mode-button small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.chat-messages{padding:13px;display:flex;flex-direction:column;gap:9px;min-height:145px;max-height:270px;overflow:auto}.chat-bubble{max-width:84%;padding:10px 12px;border-radius:14px;font-size:11px;line-height:1.4;background:#ffffff12;align-self:flex-start;border:1px solid #ffffff12}.chat-bubble.mine{align-self:flex-end;background:#8964d855;border-color:#b99aff44}.chat-bubble small{display:block;color:#c5b8df;font-size:8px;margin-top:4px;text-align:right}.chat-hint{padding:0 13px 10px;color:var(--muted);font-size:9px}.game-modal-note{font-size:10px;color:var(--muted);margin-top:12px;line-height:1.5}.friend-tools{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.friend-tools h3{font-size:16px;margin:0}.online-label{font-size:10px;color:#a8e8c2}
+.friend-list{display:flex;flex-direction:column;gap:10px}
+.friend{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 #ffffff0b}
+.avatar{position:relative;flex:0 0 45px;width:45px;height:45px;border-radius:15px;display:grid;place-items:center;font-size:19px;font-weight:800;background:linear-gradient(145deg,#9b75e8,#48327f);border:1px solid #ffffff22}
+.avatar.green{background:linear-gradient(145deg,#4d9d91,#245b62)}.avatar.orange{background:linear-gradient(145deg,#c58b69,#754b71)}.avatar.blue{background:linear-gradient(145deg,#658dc5,#39477f)}
+.status-dot{position:absolute;width:11px;height:11px;border-radius:50%;right:-2px;bottom:-2px;border:2px solid #171329;background:#54d68a}
+.status-dot.offline{background:#77738b}
+.friend-info{flex:1;min-width:0}.friend-name{font-size:13px;font-weight:750}.friend-status{font-size:10px;color:var(--muted);margin-top:4px}.friend-action{border:1px solid #b38cff45;background:#a77aff16;border-radius:11px;padding:8px 10px;font-size:10px;color:#ddceff}
+.empty-note{text-align:center;color:var(--muted);font-size:11px;padding:18px 8px;display:none}
+.bottom-wrap{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));pointer-events:none}
+.nav{pointer-events:auto;width:min(100%,500px);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);padding:7px 6px;border:1px solid rgba(255,255,255,.17);border-radius:28px;background:rgba(31,26,54,.36);backdrop-filter:blur(30px) saturate(155%);-webkit-backdrop-filter:blur(30px) saturate(155%);box-shadow:0 12px 35px #0005,inset 0 1px 0 #ffffff25;overflow:hidden}
+.nav-item{position:relative;isolation:isolate;min-width:0;border:0;background:transparent;border-radius:22px;padding:8px 1px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#aaa4c1;font-size:9px;transition:color .28s ease,transform .28s ease}
+.nav-item:before{content:"";position:absolute;z-index:-1;inset:0;border-radius:22px;background:linear-gradient(145deg,rgba(191,160,255,.36),rgba(128,91,220,.19));border:1px solid rgba(221,205,255,.24);box-shadow:inset 0 1px 1px #ffffff30,0 3px 14px #8c62e52b;opacity:0;transform:scale(.72);transition:opacity .32s ease,transform .38s cubic-bezier(.2,.9,.2,1)}
+.nav-item.active{color:#fff;transform:translateY(-1px)}.nav-item.active:before{opacity:1;transform:scale(1)}
+.nav-icon{font-size:18px;line-height:20px;transition:transform .3s ease}.nav-item.active .nav-icon{transform:scale(1.12)}
+@media(max-width:370px){.nav{padding:6px 4px}.nav-item{font-size:8px}.nav-icon{font-size:17px}}
+
+.profile-card{margin-top:16px;padding:17px;border-radius:23px;border:1px solid rgba(202,177,255,.25);background:linear-gradient(125deg,rgba(111,72,185,.32),rgba(40,31,76,.52));box-shadow:inset 0 1px 0 #ffffff20,0 12px 30px #0002}
+.profile-top{display:flex;align-items:center;gap:14px}.profile-avatar-wrap{position:relative;flex:0 0 76px}
+.profile-avatar{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#b99aff,#6842b5);border:1px solid #ffffff35;box-shadow:0 7px 22px #8e62e544,inset 0 1px 1px #ffffff66}
+.rank-badge{position:absolute;right:-8px;top:-7px;min-width:31px;height:25px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#f4d58c,#b87b38);color:#281a12;font-size:10px;font-weight:900;border:2px solid #211638}
+.profile-identity{flex:1;min-width:0}.profile-name{font-size:16px;font-weight:800}.profile-id{font-size:11px;color:#b9afd9;margin-top:3px}
+.level-line{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#d4c8ed;margin-top:13px}.xp-track{height:6px;border-radius:10px;background:#ffffff20;margin-top:6px;overflow:hidden}.xp-track span{display:block;width:8%;height:100%;border-radius:10px;background:linear-gradient(90deg,#c7a6ff,#8e67ed)}
+.profile-actions,.avatar-extra{display:flex;gap:8px;margin-top:15px}.profile-action{flex:1;text-align:center;border:1px solid #c7a8ff42;background:#ffffff0d;border-radius:12px;padding:10px 8px;font-size:10px;font-weight:700;color:#e5d9ff}
+.profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.stat-tile{min-width:0;padding:12px 5px 11px;text-align:center;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.05)}
+.stat-icon{display:block;font-size:17px;margin-bottom:6px}.stat-tile strong{display:block;font-size:17px}.stat-tile small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.profile-hint{font-size:10px;color:var(--muted)}.achievement-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.achievement-slot{height:82px;border:1px dashed #bda2f04c;border-radius:17px;background:#ffffff05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#c7b5ed}
+.achievement-slot span{font-size:23px}.achievement-slot small{font-size:9px;color:var(--muted)}
+.avatar-options{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.avatar-choice{border:1px solid var(--line);border-radius:15px;background:#ffffff08;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:22px}
+.avatar-choice small{font-size:9px;color:var(--muted)}.avatar-choice.selected{border-color:#b99aff;background:#a77aff20;box-shadow:0 0 0 2px #a77aff18}
+.upload-avatar{display:block;cursor:pointer}@media(max-width:370px){.profile-stats{gap:5px}.stat-tile small{font-size:8px}.profile-avatar-wrap{flex-basis:67px}.profile-avatar{width:67px;height:67px}}
+
+
+.chat-layout{margin-top:17px;border:1px solid var(--line);border-radius:21px;overflow:hidden;background:rgba(255,255,255,.045);min-height:370px;display:flex;flex-direction:column}
+.chat-sidebar{padding:13px;border-bottom:1px solid var(--line)}.chat-sidebar .search{height:42px}
+.chat-empty{padding:17px 7px 10px;display:flex;align-items:center;gap:7px;flex-direction:column;text-align:center}
+.chat-empty-icon{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:#a77aff20;font-size:20px}
+.chat-empty strong{font-size:12px}.chat-empty span{font-size:10px;color:var(--muted);max-width:270px;line-height:1.45}
+.chat-conversation{display:flex;flex-direction:column;min-height:230px;flex:1}
+.conversation-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-avatar{width:37px;height:37px;border-radius:13px;background:#a77aff20;display:grid;place-items:center}
+.conversation-top strong{display:block;font-size:12px}.conversation-top small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.conversation-placeholder{flex:1;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+.conversation-placeholder>span{font-size:23px;color:#c7a6ff}.conversation-placeholder strong{font-size:12px;margin-top:8px}.conversation-placeholder p{font-size:10px;color:var(--muted);max-width:240px;line-height:1.5}
+.message-compose{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}.message-compose input{min-width:0;flex:1;border:1px solid var(--line);border-radius:13px;background:#ffffff08;padding:10px 12px;font-size:11px}.message-compose button{width:40px;border:0;border-radius:13px;background:#9872e8;color:white}
+.settings-card{margin-top:20px;padding:17px;border:1px solid var(--line);border-radius:21px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 #ffffff12}
+.settings-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}.settings-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#a77aff20;font-size:20px}
+.settings-heading strong{display:block;font-size:13px}.settings-heading small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.language-label{display:block;font-size:10px;color:#c6b8e4;margin:0 0 7px 2px}.language-select{appearance:auto;color:#fff}.language-select option{background:#171329;color:#fff}
+
+
+.chat-contact{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 8px;margin-top:10px;border:1px solid transparent;border-radius:15px;background:#ffffff08;color:var(--text)}
+.chat-contact.selected{border-color:#b28aff55;background:#a77aff19}
+.chat-contact-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#9b75e8,#48327f);font-size:20px}
+.chat-contact-info{flex:1;min-width:0}.chat-contact-info b,.chat-contact-info small{display:block}.chat-contact-info b{font-size:12px}.chat-contact-info small{font-size:9px;color:var(--muted);margin-top:4px}
+.chat-contact-arrow{font-size:20px;color:#c5b0ff}
+.chat-person-title{border:0;background:transparent;color:inherit;text-align:left;padding:0;flex:1}.chat-profile-link{border:1px solid #b38cff45;background:#a77aff16;color:#e5d9ff;border-radius:10px;padding:8px;font-size:10px}
+.chat-placeholder{margin:auto;text-align:center;padding:24px 12px;color:var(--muted);font-size:11px;line-height:1.5}
+.friend-profile-modal{position:fixed;z-index:20;inset:0;background:#090713bb;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:22px}
+.friend-profile-card{position:relative;width:min(100%,340px);padding:24px 18px;border:1px solid #c7a8ff55;border-radius:25px;background:linear-gradient(145deg,#30234d,#171329);text-align:center;box-shadow:0 20px 70px #0008}
+.friend-profile-close{position:absolute;right:13px;top:13px;border:0;border-radius:10px;background:#ffffff12;color:white;padding:8px}
+.friend-profile-avatar{width:76px;height:76px;margin:5px auto 12px;border-radius:24px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#b99aff,#6842b5)}
+.friend-profile-card h2{font-size:18px;margin:0}.friend-profile-card>p{font-size:11px;color:var(--muted);margin:5px 0}
+.friend-profile-id{font-size:11px;color:#d9c8ff;margin:12px 0}
+.friend-profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.friend-profile-stats div{padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}
+.friend-profile-stats b,.friend-profile-stats small{display:block}.friend-profile-stats b{font-size:18px}.friend-profile-stats small{font-size:9px;color:var(--muted);margin-top:4px}
+
+
+.game-back{border:1px solid var(--line);background:#ffffff0b;border-radius:13px;padding:10px 13px;font-size:12px;margin:0 0 18px}
+.game-screen-head{margin-bottom:18px}
+.game-mode-panel,.game-play-panel{padding:16px;border:1px solid #b28aff45;border-radius:22px;background:linear-gradient(135deg,#6e49a844,#33245188);box-shadow:inset 0 1px 0 #ffffff12}
+.game-mode-panel h3{margin:0 0 13px;font-size:16px}
+.difficulty-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.game-mode-result{font-size:11px;line-height:1.5;color:#d4c7ed;margin-top:13px}
+.game-play-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.game-play-top b,.game-play-top small{display:block}.game-play-top b{font-size:14px}.game-play-top small{font-size:10px;color:var(--muted);margin-top:4px}
+.secondary-button{border:1px solid #c7a8ff55;background:#ffffff12;border-radius:12px;padding:9px 12px;font-size:11px;font-weight:700}
+.ttt-status{text-align:center;margin:20px 0 14px;padding:12px;border-radius:13px;background:#ffffff0b;border:1px solid var(--line);font-size:13px;font-weight:750}
+.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,330px);margin:0 auto}
+.ttt-cell{aspect-ratio:1;border:1px solid #c5a5ff4d;border-radius:17px;background:linear-gradient(145deg,#ffffff13,#ffffff07);font-size:clamp(34px,12vw,54px);font-weight:850;color:#e5d7ff;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff18}
+.ttt-cell:disabled{cursor:default;opacity:1}
+.ttt-cell.x{color:#c6a5ff;text-shadow:0 0 18px #a77aff66}.ttt-cell.o{color:#7edbd0;text-shadow:0 0 18px #55cbbb55}
+.ttt-bottom{display:flex;justify-content:space-around;color:var(--muted);font-size:11px;margin:15px 0}
+.ttt-bottom b{color:var(--text);font-size:13px}
+.wide-button{width:100%;margin-top:8px}
+
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top">
+ <div class="brand"><div class="logo">O</div><div><div class="brand-name">ORVEX GAMES</div><div class="brand-sub">PLAY • CONNECT • WIN</div></div></div>
+ <div class="top-actions"><button class="circle" aria-label="Настройки" onclick="switchPage('Настройки')">⚙</button></div>
+</header>
+
+<section class="page active" id="page-home">
+ <div class="greeting"><div class="eyebrow">ТВОЯ ИГРОВАЯ ВСЕЛЕННАЯ</div><h1>Добро пожаловать!</h1><p class="subtitle">Выбирай игру и начинай своё приключение.</p></div>
+ <section class="hero"><div class="hero-content"><span class="hero-tag">✦ ORVEX • GAME HUB</span><h2>Играй вместе.<br>Побеждай красиво.</h2><p>Собирай друзей, находи соперников и открывай новые игры.</p><button class="primary" onclick="switchPage('Игры')">Открыть игры&nbsp; →</button></div></section>
+ <div class="section-head"><h3>Популярные игры</h3><button class="small-link" onclick="switchPage('Игры')">Все игры&nbsp; →</button></div>
+ <section class="games-grid">
+  <article class="game"><img src="изображения/01_krestiki-noliki.png" alt="Крестики-нолики"><div class="game-info"><div class="game-name">Крестики-нолики</div><div class="game-type">Логика · 2 игрока</div></div></article>
+  <article class="game"><img src="изображения/02_shakhmaty.png" alt="Шахматы"><div class="game-info"><div class="game-name">Шахматы</div><div class="game-type">Стратегия · 2 игрока</div></div></article>
+  <article class="game"><img src="изображения/03_shashki.png" alt="Шашки"><div class="game-info"><div class="game-name">Шашки</div><div class="game-type">Логика · 2 игрока</div></div></article>
+  <article class="game"><img src="изображения/04_kamen-nozhnyts-bumaga.png" alt="Камень, ножницы, бумага"><div class="game-info"><div class="game-name">Камень, ножницы, бумага</div><div class="game-type">Быстрая игра</div></div></article>
+ </section>
+ <section class="quick"><div class="quick-icon">♧</div><div class="quick-text"><div class="quick-title">Твои друзья</div><div class="quick-desc">Играй вместе и приглашай знакомых.</div></div><button class="small-link" onclick="switchPage('Друзья')">Открыть ›</button></section>
+</section>
+
+<section class="page" id="page-friends">
+ <div class="friends-head"><div><div class="eyebrow">ТВОЁ ОКРУЖЕНИЕ</div><h1>Друзья</h1><p class="subtitle">Добавляй игроков и приглашай знакомых.</p></div><div class="count-pill">● <span id="onlineCount">0</span> онлайн</div></div>
+ <section class="id-search-card"><strong>Поиск по ID Orvex</strong><div class="id-search-row"><input class="search" id="orvexIdSearch" type="text" inputmode="numeric" maxlength="10" placeholder="Например: 1111" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"><button class="invite-button" onclick="searchOrvexId()">Найти</button></div><div class="id-result" id="idSearchResult"></div></section>
+ <div class="friend-tools"><h3>Пригласительная ссылка</h3></div>
+ <section class="invite-card" style="margin-top:0"><div class="invite-symbol">🔗</div><div class="invite-copy"><div class="invite-title">Пригласи в Orvex Games</div><div class="invite-desc">Отправь ссылку друзьям, чтобы они могли присоединиться.</div></div><button class="invite-button" onclick="copyInviteLink()">Копировать</button></section>
+ <p class="subtitle" style="font-size:10px;line-height:1.5;margin:10px 3px 0">Ссылка станет рабочей после публикации сайта и подключения системы аккаунтов.</p>
+</section>
+
+<section class="page" id="page-games">
+ <div class="eyebrow">ORVEX ARCADE</div><h1>Игры</h1><p class="subtitle">Выбери игру, чтобы открыть её отдельную страницу.</p>
+ <div class="section-head"><h3>Все игры · 35</h3><span class="profile-hint">Каталог Orvex</span></div>
+ <section class="games-grid" id="allGamesGrid"></section>
+</section>
+<section class="page" id="page-game">
+ <button class="game-back" onclick="switchPage('Игры')">← Назад к играм</button>
+ <div class="game-screen-head"><div class="eyebrow">ORVEX ARCADE</div><h1 id="selectedGameTitle">Игра</h1><p class="subtitle" id="selectedGameSubtitle">Выбери режим игры.</p></div>
+ <section class="game-mode-panel" id="gameModePanel">
+  <h3>Как хочешь играть?</h3>
+  <div class="mode-list">
+   <button class="mode-button" onclick="chooseGameMode('friends')"><span>👥</span><span><b>Играть с друзьями</b><small>Создать комнату или войти по коду / ссылке</small></span></button>
+   <button class="mode-button" onclick="chooseGameMode('random')"><span>🎯</span><span><b>Случайный игрок</b><small>Автоматический поиск соперника</small></span></button>
+   <button class="mode-button" onclick="chooseGameMode('bot')"><span>🤖</span><span><b>Играть с ботом</b><small>Выбрать уровень сложности</small></span></button>
+  </div>
+  <div class="game-mode-result" id="gameModeResult">Выбери режим.</div>
+ </section>
+ <section class="game-play-panel" id="ticTacToePanel" style="display:none">
+  <div class="game-play-top"><div><b id="tttModeTitle">Крестики-нолики</b><small id="tttDifficultyLabel">Против бота</small></div><button class="secondary-button" onclick="resetTicTacToe()">Заново</button></div>
+  <div class="ttt-status" id="tttStatus">Твой ход — X</div>
+  <div class="ttt-board" id="tttBoard" aria-label="Поле крестики-нолики"></div>
+  <div class="ttt-bottom"><span>Ты: <b id="tttPlayerSymbol">X</b></span><span>Соперник: <b id="tttOpponentSymbol">O</b></span></div>
+  <button class="secondary-button wide-button" onclick="backToGameModes()">Сменить режим</button>
+ </section>
+</section>
+<section class="page" id="page-chat">
+ <div class="eyebrow">ОБЩЕНИЕ</div><h1>Чат</h1><p class="subtitle">Личные переписки с добавленными друзьями.</p>
+ <div class="chat-layout">
+  <div class="chat-sidebar">
+   <input class="search" id="chatSearch" type="search" placeholder="⌕  Поиск в чатах" oninput="filterChatContacts()">
+   <div id="chatContactList">
+    <button class="chat-contact selected" id="demoContact" onclick="openChat('demo')">
+     <span class="chat-contact-avatar">👤</span><span class="chat-contact-info"><b>Пример друга</b><small>Демонстрационный диалог</small></span><span class="chat-contact-arrow">›</span>
+    </button>
+   </div>
+   <div class="chat-empty" id="chatListEmpty" style="display:none"><div class="chat-empty-icon">💬</div><strong>Чаты не найдены</strong><span>Добавленные друзья появятся здесь.</span></div>
+  </div>
+  <div class="chat-conversation" id="chatConversation">
+   <div class="conversation-top">
+    <button class="chat-avatar profile-open" onclick="openFriendProfile()" aria-label="Открыть профиль друга">👤</button>
+    <button class="chat-person-title" onclick="openFriendProfile()"><strong id="chatFriendName">Пример друга</strong><small>Нажми, чтобы открыть профиль</small></button>
+    <button class="chat-profile-link" onclick="openFriendProfile()">Профиль</button>
+   </div>
+   <div class="chat-messages" id="chatMessages"><div class="chat-placeholder">Открой диалог, чтобы начать переписку.</div></div>
+   <div class="chat-hint">Демонстрация: сообщения пока сохраняются только на этом экране.</div>
+   <div class="message-compose"><input id="chatMessageInput" type="text" placeholder="Написать сообщение..." maxlength="500" onkeydown="if(event.key==='Enter')sendChatMessage()"><button onclick="sendChatMessage()" aria-label="Отправить">➤</button></div>
+  </div>
+ </div>
+ <div class="profile-hint" style="line-height:1.55;margin:13px 3px 0">Сейчас это макет работы чата. Для настоящей переписки между разными игроками потребуется сервер и система аккаунтов.</div>
+</section>
+<section class="page" id="page-rating">
+ <div class="eyebrow">ЛИДЕРЫ ORVEX</div><h1>Рейтинг</h1><p class="subtitle">У каждой игры своя таблица лидеров.</p>
+ <div class="section-head" style="margin-top:23px"><h3>Выбери игру</h3></div>
+ <select id="ratingGame" class="search" aria-label="Выбрать игру" onchange="updateRatingGame()">
+  <option value="Крестики-нолики">Крестики-нолики</option>
+  <option value="Шахматы">Шахматы</option>
+  <option value="Шашки">Шашки</option>
+  <option value="Камень, ножницы, бумага">Камень, ножницы, бумага</option>
+  <option value="Игра 5">Игра 5</option><option value="Игра 6">Игра 6</option>
+ </select>
+ <section class="hero" style="min-height:0;margin-top:15px;padding:17px 18px">
+  <div class="hero-content"><span class="hero-tag">♛ TOP 10</span><h2 id="ratingTitle" style="font-size:19px;margin:10px 0 5px">Крестики-нолики</h2><p style="margin:0">Лучшие 10 игроков этой игры.</p></div>
+ </section>
+ <div class="friend-tools"><h3>Таблица лидеров</h3><span class="online-label">ТОП 10</span></div>
+ <div class="friend-list" id="ratingList">
+  <div class="empty-note" style="display:block">Рейтинг пока пуст.<br>Игроки появятся здесь после начала игр.</div>
+ </div>
+ <p class="subtitle" style="font-size:10px;line-height:1.5;margin:12px 3px 0">Рейтинг будет обновляться автоматически, когда подключим аккаунты и сохранение результатов.</p>
+</section>
+<section class="page" id="page-settings">
+ <div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1><p class="subtitle">Настрой Orvex Games под себя.</p>
+ <div class="settings-card"><div class="settings-heading"><span class="settings-icon">🌐</span><div><strong>Язык приложения</strong><small>Выбери язык интерфейса Orvex Games.</small></div></div>
+ <label class="language-label" for="languageSelect">Язык</label>
+ <select class="search language-select" id="languageSelect" onchange="changeLanguage(this.value)">
+ <option value="ru">Русский</option><option value="en">English</option><option value="zh">中文（简体）</option><option value="zh-TW">中文（繁體）</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="pt-BR">Português (Brasil)</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="uk">Українська</option><option value="kk">Қазақша</option><option value="uz">Oʻzbekcha</option><option value="id">Bahasa Indonesia</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="sv">Svenska</option><option value="el">Ελληνικά</option><option value="he">עברית</option>
+ </select><p class="profile-hint" style="line-height:1.5;margin:10px 2px 0">Позже добавим автоматический выбор языка по настройкам Telegram. Пока можно выбрать язык вручную.</p></div>
+</section>
+<section class="page" id="page-profile">
+ <div class="eyebrow">ТВОЙ ИГРОВОЙ ПРОФИЛЬ</div><h1>Профиль</h1>
+ <section class="profile-card"><div class="profile-top">
+  <div class="profile-avatar-wrap"><div class="profile-avatar" id="profileAvatar">👤</div><span class="rank-badge">#—</span></div>
+  <div class="profile-identity"><div class="profile-name">Твой Telegram</div><div class="profile-id">@username · ID Orvex: <b style="color:#e6d9ff">1000</b></div>
+   <div class="level-line"><span>Уровень 1</span><span>0 / 100 XP</span></div><div class="xp-track"><span></span></div>
+  </div></div>
+  <div class="profile-actions"><button class="profile-action" onclick="document.getElementById('avatarPicker').scrollIntoView({behavior:'smooth'})">Изменить аватар</button><button class="profile-action" onclick="alert('Цвет ника будет открываться за места в топе рейтинга.')">Цвет ника</button></div>
+ </section>
+ <div class="profile-stats">
+  <div class="stat-tile"><span class="stat-icon">🏆</span><strong>0</strong><small>Победы</small></div>
+  <div class="stat-tile"><span class="stat-icon">🎮</span><strong>0</strong><small>Всего игр</small></div>
+  <div class="stat-tile"><span class="stat-icon">🔥</span><strong>0</strong><small>Серия</small></div>
+  <div class="stat-tile"><span class="stat-icon">🏅</span><strong>0</strong><small>Медали</small></div>
+ </div>
+ <div class="section-head"><h3>Мои достижения</h3><span class="profile-hint">Можно выбрать 3</span></div>
+ <div class="achievement-slots"><div class="achievement-slot"><span>＋</span><small>Слот 1</small></div><div class="achievement-slot"><span>＋</span><small>Слот 2</small></div><div class="achievement-slot"><span>＋</span><small>Слот 3</small></div></div>
+ <div class="section-head" id="avatarPicker"><h3>Выбор аватара</h3></div>
+ <div class="avatar-options">
+  <button class="avatar-choice selected" onclick="chooseAvatar(this,'👤')">👤<small>Orvex 1</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🦊')">🦊<small>Orvex 2</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🐺')">🐺<small>Orvex 3</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🦉')">🦉<small>Orvex 4</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🐉')">🐉<small>Orvex 5</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🪐')">🪐<small>Orvex 6</small></button>
+  <button class="avatar-choice" onclick="chooseAvatar(this,'🤖')">🤖<small>Orvex 7</small></button>
+ </div>
+ <div class="avatar-extra"><button class="profile-action" onclick="alert('Telegram-аватар подключим через Telegram Web App.')">Аватар Telegram</button><label class="profile-action upload-avatar">Загрузить из галереи<input type="file" accept="image/*" onchange="uploadProfileAvatar(event)" hidden></label></div>
+ <p class="profile-hint" style="line-height:1.55;margin:13px 3px 0">Статистика, достижения, уровень и место в рейтинге будут заполняться после подключения аккаунтов и сохранения результатов матчей.</p>
+</section>
+</main>
+
+<div class="friend-profile-modal" id="friendProfileModal" style="display:none" onclick="if(event.target===this)closeFriendProfile()">
+ <div class="friend-profile-card">
+  <button class="friend-profile-close" onclick="closeFriendProfile()" aria-label="Закрыть">✕</button>
+  <div class="friend-profile-avatar">👤</div>
+  <h2 id="friendProfileName">Пример друга</h2>
+  <p id="friendProfileUsername">@orvex_friend</p>
+  <div class="friend-profile-id" id="friendProfileId">ID Orvex: 1001</div>
+  <div class="friend-profile-stats"><div><b id="friendProfileLevel">12</b><small>Уровень</small></div><div><b id="friendProfileWins">24</b><small>Победы</small></div></div>
+  <p class="profile-hint">Демонстрационный профиль. Реальные данные появятся после подключения аккаунтов.</p>
+ </div>
+</div>
+
+<div class="bottom-wrap"><nav class="nav" aria-label="Основная навигация">
+ <button class="nav-item active" data-tab="Главная"><span class="nav-icon">⌂</span><span>Главная</span></button>
+ <button class="nav-item" data-tab="Друзья"><span class="nav-icon">👥</span><span>Друзья</span></button>
+ <button class="nav-item" data-tab="Игры"><span class="nav-icon">▦</span><span>Игры</span></button>
+ <button class="nav-item" data-tab="Чат"><span class="nav-icon">💬</span><span>Чат</span></button>
+ <button class="nav-item" data-tab="Рейтинг"><span class="nav-icon">♛</span><span>Рейтинг</span></button>
+ <button class="nav-item" data-tab="Профиль"><span class="nav-icon">👤</span><span>Профиль</span></button>
+</nav></div>
+<script>
+const pageIds={'Главная':'home','Друзья':'friends','Игры':'games','Чат':'chat','Рейтинг':'rating','Профиль':'profile','Настройки':'settings','Игра':'game'};
+function switchPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const target=document.getElementById('page-'+pageIds[name]);
+ if(target) target.classList.add('active');
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.tab)));
+function copyInviteLink(){
+ const link=window.location.href.split('?')[0]+'?invite=orvex';
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(link).then(()=>alert('Пригласительная ссылка скопирована: '+link)).catch(()=>alert('Ссылка: '+link));
+ }else{alert('Твоя пригласительная ссылка после публикации сайта: '+link);}
+}
+function updateRatingGame(){
+ const name=document.getElementById('ratingGame').value;
+ document.getElementById('ratingTitle').textContent=name;
+ document.getElementById('ratingList').innerHTML='<div class="empty-note" style="display:block">Рейтинг игры «'+name+'» пока пуст.<br>Игроки появятся здесь после начала игр.</div>';
+}
+
+
+const gameCatalog=[
+['Крестики-нолики','01_krestiki-noliki.png','Логика · 2 игрока'],['Шахматы','02_shakhmaty.png','Стратегия · 2 игрока'],['Шашки','03_shashki.png','Логика · 2 игрока'],['Камень, ножницы, бумага','04_kamen-nozhnitsy-bumaga.png','Быстрая игра'],['Карты','05_karty.png','Карточная'],['Кости','06_kosti.png','Удача'],['Домино','07_domino.png','Настольная'],['Пятнашки','08_pyatnashki.png','Головоломка'],['Четыре в ряд','09_4-v-ryad.png','Логика'],['Морской бой','10_morskoy-boy.png','Тактика'],['Змейка','11_zmeyka.png','Аркада'],['Фруктовый ниндзя','13_fruktovyy-nindzya.png','Аркада'],['Angry Birds','14_angry-birds.png','Аркада'],['2048','15_2048.png','Головоломка'],['Сапёр','16_saper.png','Логика'],['Маджонг','17_madzhong.png','Головоломка'],['Слова','18_slova.png','Слова'],['Танчики','19_tanchiki.png','Экшен'],['Гонки','20_gonki.png','Гонки'],['Паркур','21_parkur.png','Аркада'],['Арканоид','22_arkanoid.png','Аркада'],['Бильярд','23_bilyard.png','Спорт'],['Дартс','24_darts.png','Спорт'],['Баскетбол','25_basketbol.png','Спорт'],['Футбол','26_futbol.png','Спорт'],['Волейбол','27_voleybol.png','Спорт'],['Настольный теннис','28_nastolnyy-tennis.png','Спорт'],['Хоккей','29_khokkey.png','Спорт'],['Боулинг','30_bouling.png','Спорт'],['Гонки на выживание','31_gonki-na-vyzhivanie.png','Гонки'],['Дрифт','32_drift.png','Гонки'],['Стрелялки','33_strelyalki.png','Экшен'],['Защита башни','34_zashchita-bashni.png','Стратегия'],['Стратегии','35_strategii.png','Стратегия'],['Выживание','36_vyzhivanie.png','Выживание']
+];
+
+let selectedGame=null;
+let tttBoard=Array(9).fill('');
+let tttOver=false;
+let tttMode='bot';
+let tttDifficulty='easy';
+let localTurn='X';
+function renderGames(){
+ const grid=document.getElementById('allGamesGrid');if(!grid)return;
+ grid.innerHTML=gameCatalog.map((g,i)=>`<article class="game" role="button" tabindex="0" onclick="selectGame(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGame(${i})}"><img src="изображения/${g[1]}" alt="${g[0]}" loading="lazy"><div class="game-info"><div class="game-name">${g[0]}</div><div class="game-type">${g[2]}</div></div></article>`).join('');
+}
+function selectGame(i){
+ selectedGame=gameCatalog[i];
+ document.getElementById('selectedGameTitle').textContent=selectedGame[0];
+ document.getElementById('selectedGameSubtitle').textContent=selectedGame[2]+' · Выбери режим игры';
+ document.getElementById('gameModeResult').textContent='Выбери режим.';
+ document.getElementById('gameModePanel').style.display='block';
+ document.getElementById('ticTacToePanel').style.display='none';
+ switchPage('Игра');
+}
+function chooseGameMode(mode){
+ if(!selectedGame)return;
+ if(selectedGame[0]==='Крестики-нолики'){
+  if(mode==='bot'){
+   document.getElementById('gameModeResult').innerHTML='Выбери сложность бота:<div class="difficulty-row"><button class="secondary-button" onclick="startTicTacToe(\'easy\')">Лёгкий</button> <button class="secondary-button" onclick="startTicTacToe(\'medium\')">Средний</button> <button class="secondary-button" onclick="startTicTacToe(\'hard\')">Сложный</button></div>';
+  }else if(mode==='friends'){
+   document.getElementById('gameModeResult').textContent='Пока можно сыграть вдвоём на одном устройстве. Онлайн-комнаты с друзьями подключим после создания сервера.';
+   document.getElementById('gameModeResult').innerHTML+=' <button class="secondary-button" onclick="startTicTacToe(\'local\')">Играть вдвоём на одном устройстве</button>';
+  }else{
+   document.getElementById('gameModeResult').textContent='Поиск случайного соперника заработает после подключения онлайн-сервера.';
+  }
+ }else{
+  const note=document.getElementById('gameModeResult');
+  if(mode==='friends')note.textContent='Режим с друзьями для этой игры добавим при её разработке.';
+  if(mode==='random')note.textContent='Онлайн-поиск соперника подключим после создания сервера.';
+  if(mode==='bot')note.textContent='Бот для этой игры появится, когда мы реализуем её правила и игровой процесс.';
+ }
+}
+function startTicTacToe(difficulty){
+ tttMode=difficulty==='local'?'local':'bot';tttDifficulty=difficulty;tttBoard=Array(9).fill('');tttOver=false;localTurn='X';
+ document.getElementById('gameModePanel').style.display='none';
+ document.getElementById('ticTacToePanel').style.display='block';
+ document.getElementById('tttModeTitle').textContent='Крестики-нолики';
+ document.getElementById('tttDifficultyLabel').textContent=difficulty==='local'?'Два игрока на одном устройстве':({easy:'Бот · Лёгкий уровень',medium:'Бот · Средний уровень',hard:'Бот · Сложный уровень'}[difficulty]);
+ document.getElementById('tttPlayerSymbol').textContent='X';
+ document.getElementById('tttOpponentSymbol').textContent='O';
+ document.getElementById('tttStatus').textContent='Первый игрок — X';
+ renderTicTacToe();
+}
+function renderTicTacToe(){
+ const board=document.getElementById('tttBoard');board.innerHTML='';
+ tttBoard.forEach((v,i)=>{
+  const cell=document.createElement('button');cell.className='ttt-cell'+(v?' '+v.toLowerCase():'');cell.textContent=v;
+  cell.disabled=!!v||tttOver||(tttMode==='bot'&&tttBoard.filter(Boolean).length%2===1);
+  cell.setAttribute('aria-label','Клетка '+(i+1)+(v?', '+v:''));
+  cell.onclick=()=>playTicTacToe(i);board.appendChild(cell);
+ });
+}
+function winningMark(b){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ for(const [a,c,d] of lines)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];
+ return '';
+}
+function playTicTacToe(i){
+ if(tttOver||tttBoard[i])return;
+ if(tttMode==='bot'&&tttBoard.filter(Boolean).length%2===1)return;
+ const mark=tttMode==='local'?localTurn:'X';
+ tttBoard[i]=mark;checkTicTacToeEnd();if(tttOver){renderTicTacToe();return;}
+ if(tttMode==='local'){localTurn=localTurn==='X'?'O':'X';document.getElementById('tttStatus').textContent='Ход игрока '+localTurn;renderTicTacToe();return;}
+ document.getElementById('tttStatus').textContent='Бот думает…';renderTicTacToe();
+ setTimeout(()=>{if(tttOver)return;const move=getBotMove();if(move!==-1)tttBoard[move]='O';checkTicTacToeEnd();renderTicTacToe();},350);
+}
+function getBotMove(){
+ const empty=tttBoard.map((v,i)=>v?null:i).filter(v=>v!==null);
+ if(!empty.length)return -1;
+ if(tttDifficulty==='easy')return empty[Math.floor(Math.random()*empty.length)];
+ const findWinning=(mark)=>{for(const i of empty){const b=tttBoard.slice();b[i]=mark;if(winningMark(b)===mark)return i;}return -1;};
+ const win=findWinning('O');if(win!==-1)return win;
+ const block=findWinning('X');if(block!==-1)return block;
+ if(tttDifficulty==='medium'){
+  if(empty.includes(4))return 4;
+  const corners=[0,2,6,8].filter(i=>empty.includes(i));if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
+  return empty[Math.floor(Math.random()*empty.length)];
+ }
+ let best=-Infinity,bestMove=empty[0];
+ for(const i of empty){const b=tttBoard.slice();b[i]='O';const score=minimax(b,false);if(score>best){best=score;bestMove=i;}}
+ return bestMove;
+}
+function minimax(b,isMax){
+ const winner=winningMark(b);if(winner==='O')return 10;if(winner==='X')return -10;if(b.every(Boolean))return 0;
+ if(isMax){let best=-Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]='O';best=Math.max(best,minimax(b,false));b[i]='';}return best;}
+ let best=Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]='X';best=Math.min(best,minimax(b,true));b[i]='';}return best;
+}
+function checkTicTacToeEnd(){
+ const winner=winningMark(tttBoard);const status=document.getElementById('tttStatus');
+ if(winner){tttOver=true;status.textContent=winner==='X'?'Ты победил! 🎉':(tttMode==='local'?'Победил игрок O!':'Бот победил. Попробуй ещё раз!');}
+ else if(tttBoard.every(Boolean)){tttOver=true;status.textContent='Ничья!';}
+ else status.textContent=tttMode==='local'?(tttBoard.filter(Boolean).length%2===0?'Ход игрока X':'Ход игрока O'):(tttBoard.filter(Boolean).length%2===0?'Твой ход — X':'Ход бота — O');
+}
+function resetTicTacToe(){startTicTacToe(tttMode==='local'?'local':tttDifficulty);}
+function backToGameModes(){document.getElementById('ticTacToePanel').style.display='none';document.getElementById('gameModePanel').style.display='block';}
+function searchOrvexId(){const input=document.getElementById('orvexIdSearch');const out=document.getElementById('idSearchResult');const value=input.value.trim();if(!/^\\d{4,10}$/.test(value)||Number(value)<1000){out.textContent='Некорректный ID. Введи от 4 до 10 цифр.';out.style.color='#ffb3c1';return;}out.textContent='ID '+value+' подходит по формату. Поиск игроков заработает после подключения аккаунтов.';out.style.color='#d9c8ff';}
+let activeChatId = null;
+const chatHistory = {};
+const demoFriend = {name:'Пример друга', id:'1001', username:'@orvex_friend', level:'12', wins:'24'};
+function openChat(id){
+ activeChatId=id;
+ document.getElementById('demoContact')?.classList.add('selected');
+ document.getElementById('chatFriendName').textContent=demoFriend.name;
+ const area=document.getElementById('chatMessages'); area.innerHTML='';
+ const history=chatHistory[id]||[];
+ if(!history.length){const empty=document.createElement('div');empty.className='chat-placeholder';empty.textContent='Начни переписку с '+demoFriend.name+'.';area.appendChild(empty);}
+ else history.forEach(item=>appendChatBubble(item.text,item.mine,item.time,false));
+ area.scrollTop=area.scrollHeight;
+}
+function appendChatBubble(text,mine,time,save=true){
+ const area=document.getElementById('chatMessages');
+ const bubble=document.createElement('div');bubble.className='chat-bubble'+(mine?' mine':'');
+ bubble.appendChild(document.createTextNode(text));
+ const stamp=document.createElement('small');stamp.textContent=time;bubble.appendChild(stamp);area.appendChild(bubble);
+ if(save && activeChatId){if(!chatHistory[activeChatId])chatHistory[activeChatId]=[];chatHistory[activeChatId].push({text,mine,time});}
+}
+function sendChatMessage(){
+ const input=document.getElementById('chatMessageInput');const value=input.value.trim();if(!value)return;
+ if(!activeChatId){alert('Сначала открой чат друга.');return;}
+ const time=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+ appendChatBubble(value,true,time);input.value='';
+ const area=document.getElementById('chatMessages');area.scrollTop=area.scrollHeight;
+}
+function openFriendProfile(){
+ const modal=document.getElementById('friendProfileModal');if(!modal)return;modal.style.display='flex';
+ document.getElementById('friendProfileName').textContent=demoFriend.name;
+ document.getElementById('friendProfileId').textContent='ID Orvex: '+demoFriend.id;
+ document.getElementById('friendProfileUsername').textContent=demoFriend.username;
+ document.getElementById('friendProfileLevel').textContent=demoFriend.level;
+ document.getElementById('friendProfileWins').textContent=demoFriend.wins;
+}
+function closeFriendProfile(){document.getElementById('friendProfileModal').style.display='none';}
+function filterChatContacts(){
+ const q=document.getElementById('chatSearch').value.trim().toLowerCase();
+ const match=demoFriend.name.toLowerCase().includes(q)||demoFriend.id.includes(q);
+ document.getElementById('demoContact').style.display=match?'flex':'none';
+ document.getElementById('chatListEmpty').style.display=match?'none':'flex';
+}
+
+function changeLanguage(code){
+ const labels={ru:'Русский',en:'English',zh:'中文（简体）','zh-TW':'中文（繁體）',es:'Español',fr:'Français',de:'Deutsch',pt:'Português','pt-BR':'Português (Brasil)',it:'Italiano',ja:'日本語',ko:'한국어',ar:'العربية',hi:'हिन्दी',tr:'Türkçe',nl:'Nederlands',pl:'Polski',uk:'Українська',kk:'Қазақша',uz:'Oʻzbekcha',id:'Bahasa Indonesia',th:'ไทย',vi:'Tiếng Việt',sv:'Svenska',el:'Ελληνικά',he:'עברית'};
+ alert('Выбран язык: '+(labels[code]||code)+'. Перевод всего интерфейса подключим следующим этапом.');
+}
+
+function chooseAvatar(button,emoji){
+ document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+ button.classList.add('selected');
+ const avatar=document.getElementById('profileAvatar');avatar.textContent=emoji;avatar.style.backgroundImage='';
+}
+function uploadProfileAvatar(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{const a=document.getElementById('profileAvatar');a.textContent='';a.style.backgroundImage=`url(${reader.result})`;a.style.backgroundSize='cover';a.style.backgroundPosition='center';document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));};reader.readAsDataURL(file);
+}
+
+function inviteFriends(){
+ if(navigator.share){navigator.share({title:'Orvex Games',text:'Присоединяйся ко мне в Orvex Games!' }).catch(()=>{});}
+ else if(navigator.clipboard){navigator.clipboard.writeText('Присоединяйся ко мне в Orvex Games!').then(()=>alert('Текст приглашения скопирован.')).catch(()=>alert('Orvex Games — приглашение друзьям.'));}
+ else alert('Приглашай друзей в Orvex Games!');
+}
+renderGames();
+document.getElementById('friendSearch')?.addEventListener('input',e=>{
+ const q=e.target.value.trim().toLowerCase();
+ const empty=document.getElementById('emptyFriends');
+ empty.innerHTML=q?'Игроки не найдены.':'Пока здесь пусто.<br>Добавленные друзья появятся в этом списке.';
+ empty.style.display='block';
+});
+</script>
+</body>
+</html>
