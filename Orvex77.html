@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Mini Games</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;background:#0a0a1c;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 15% 8%,#7c3aedaa,#0000),radial-gradient(50% 40% at 95% 35%,#06b6d4aa,#0000),radial-gradient(60% 45% at 25% 100%,#f43f5e99,#0000),#0a0a1c}
+.glass{background:#ffffff1f;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid #ffffff38;border-radius:22px;box-shadow:0 8px 32px #0005,inset 0 1px 0 #ffffff40}
+#hd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;right:10px;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 12px}
+#view{padding:calc(env(safe-area-inset-top,0px) + 74px) 12px 104px}
+#nav{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:10px;right:10px;z-index:5;display:flex;padding:5px;border-radius:26px}
+#nav button{flex:1;background:none;border:0;color:#fffa;font-size:9.5px;padding:6px 0;border-radius:20px;white-space:nowrap}
+#nav button b{display:block;font-size:20px;font-weight:400}
+#nav .on{background:#ffffff30;color:#fff}
+button,input,textarea,select{font:inherit;color:#fff}
+button{cursor:pointer}
+.card{padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gc{padding:0;overflow:hidden;text-align:center}
+.gc .im{height:96px;display:flex;align-items:center;justify-content:center;font-size:44px;background-size:cover;background-position:center}
+.gc p{margin:8px 6px 2px;font-weight:600;font-size:14px}
+.gc small{display:block;color:#fff9;font-size:11px;margin-bottom:9px}
+.btn{background:linear-gradient(135deg,#8b5cf6,#06b6d4);border:0;border-radius:14px;padding:10px 16px;font-weight:600}
+.btn.s{background:#ffffff26}
+input,textarea,select{width:100%;background:#ffffff1a;border:1px solid #ffffff30;border-radius:12px;padding:10px;margin:4px 0 8px;outline:0}
+select option{color:#000}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.chip{white-space:nowrap;background:#ffffff1f;border:1px solid #ffffff30;border-radius:20px;padding:6px 12px;font-size:13px}
+.chip.on{background:#fff;color:#111}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;flex:none}
+.r1{box-shadow:0 0 0 3px #facc15,0 0 14px #facc15}
+.r2{box-shadow:0 0 0 3px #a855f7,0 0 14px #a855f7}
+.r3{box-shadow:0 0 0 3px #d1d5db,0 0 14px #d1d5db}
+.sel{outline:3px solid #fff;outline-offset:2px;border-radius:50%}
+.ov{position:fixed;inset:0;z-index:20;display:none;background:#0008;align-items:flex-end}
+.ov.on{display:flex}
+.sh{width:100%;max-height:88vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:26px 26px 0 0}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:20px;background:#000b;display:none;white-space:nowrap}
+.ttt,.mem{display:grid;gap:8px;margin:12px auto;max-width:320px}
+.ttt{grid-template-columns:repeat(3,1fr)}
+.mem{grid-template-columns:repeat(4,1fr)}
+.ttt button,.mem button{aspect-ratio:1;font-size:32px;background:#ffffff1f;border:1px solid #ffffff30;border-radius:16px}
+.tap{width:180px;height:180px;border-radius:50%;border:0;font-size:46px;margin:16px auto;display:block;background:linear-gradient(135deg,#f43f5e,#f59e0b)}
+h2{margin:4px 0 12px}
+.mut{color:#fff9;font-size:13px}
+.lock{opacity:.4}
+</style></head><body>
+<div class="bg"></div><header class="glass" id="hd"></header><main id="view"></main><nav class="glass" id="nav"></nav><div id="sheet" class="ov"></div><div id="toast"></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp,$=s=>document.querySelector(s),BOT='YOUR_BOT/YOUR_APP';
+try{tg.ready();tg.expand();tg.setHeaderColor('#0a0a1c');tg.setBackgroundColor('#0a0a1c')}catch(e){}
+const U=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{first_name:'Player'},NAME=[U.first_name,U.last_name].filter(Boolean).join(' ')||'Player';
+
+/* ---------- i18n: add new languages here ---------- */
+const LN={en:'English',ru:'Русский'};
+const T={en:{games:'Games',rating:'Rating',friends:'Friends',chat:'Chat',profile:'Profile',rand:'Randomizer',nr:'Random',play:'Play',soon:'Coming soon',again:'Play again',close:'Close',moves:'Moves',streak:'Streak',showP:'Show in profile',hideP:'Hide from profile',edit:'Edit',bioPh:'Write something about you…',pinned:'Pinned achievements (3 max)',pin3:'Tap ☆ on an achievement',tops:'My tops',ach:'Achievements',days:'days',max3:'Max 3 pinned',oneY:'Only one Years badge',newA:'New achievement!',a_g1:'First game',a_g10:'10 games',a_s3:'3-day streak',a_s7:'7-day streak',a_s30:'30-day streak',a_t3:'Top 3',a_f1:'First friend',photo:'Profile photo',gallery:'Gallery',save:'Save',findId:'Search by ID',add:'Add',added:'Added ✅',nf:'Not found',invite:'Invite via Telegram',invTxt:'Join me! 🎮',copied:'Link copied',myF:'My friends',noF:'Nothing here yet',msgPh:'Message…',grp:'Group chat — coming soon',media:'Photo / GIF',title:'Title',desc:'Description',prize:'Prize name',prizeCnt:'Number of prizes',winners:'Winners',place:'Prize for place',create:'Create giveaway',created:'Created',mine:'My giveaways',pub:'Post to channel (soon)',settings:'Settings',lang:'Language',sound:'Sound effects',music:'Game music',notif:'Notifications'},
+ru:{games:'Игры',rating:'Рейтинг',friends:'Друзья',chat:'Чат',profile:'Профиль',rand:'Рандомайзер',nr:'Рандом',play:'Играть',soon:'Скоро',again:'Ещё раз',close:'Закрыть',moves:'Ходы',streak:'Серия',showP:'Показать в профиле',hideP:'Скрыть из профиля',edit:'Изменить',bioPh:'Напиши что-нибудь о себе…',pinned:'Мои достижения (до 3)',pin3:'Нажми ☆ у достижения',tops:'Мои топы',ach:'Достижения',days:'дн.',max3:'Максимум 3',oneY:'Только одно «Годы»',newA:'Новое достижение!',a_g1:'Первая игра',a_g10:'10 игр',a_s3:'Серия 3 дня',a_s7:'Серия 7 дней',a_s30:'Серия 30 дней',a_t3:'Топ 3',a_f1:'Первый друг',photo:'Фото профиля',gallery:'Галерея',save:'Сохранить',findId:'Поиск по ID',add:'Добавить',added:'Добавлен ✅',nf:'Не найден',invite:'Пригласить в Telegram',invTxt:'Го играть! 🎮',copied:'Ссылка скопирована',myF:'Мои друзья',noF:'Пока пусто',msgPh:'Сообщение…',grp:'Общий чат — скоро',media:'Фото / GIF',title:'Название',desc:'Описание',prize:'Приз (название)',prizeCnt:'Количество наград',winners:'Победителей',place:'Приз за место',create:'Создать розыгрыш',created:'Создано',mine:'Мои розыгрыши',pub:'В канал (скоро)',settings:'Настройки',lang:'Язык',sound:'Звуки',music:'Мелодия игр',notif:'Уведомления'}};
+
+/* ---------- state (localStorage now, Supabase next step) ---------- */
+let S;try{S=JSON.parse(localStorage.mg1)}catch(e){}
+S=S||{id:1000,created:Date.now(),bio:'',ava:'tg',gal:'',streak:0,bs:0,last:'',pts:{},played:0,pin:[],fr:[],chat:{},gw:[],top:{},set:{snd:1,mus:1,nt:1}};
+const save=()=>{try{localStorage.mg1=JSON.stringify(S)}catch(e){}};
+let L=S.set.lang||(U.language_code||'en').slice(0,2);if(!T[L])L='en';
+const t=k=>(T[L]&&T[L][k])||T.en[k]||k;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>{const x=new Date(d||Date.now());return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const cur=()=>S.last===ymd()||S.last===ymd(Date.now()-864e5)?S.streak:0;
+const mark=()=>{const d=ymd();if(S.last===d)return;S.streak=S.last===ymd(Date.now()-864e5)?S.streak+1:1;S.bs=Math.max(S.bs,S.streak);S.last=d};
+const days=()=>Math.floor((Date.now()-S.created)/864e5),yr=n=>L==='ru'?n+(n===1?' год':' года'):n+(n>1?' Years':' Year');
+const medal=x=>['🥇','🥈','🥉'][x-1]||'🏅';
+
+/* ---------- catalog: [id, emoji, name, playable]. Photos: IMG.id='url' ---------- */
+const G=[['ttt','❌⭕','Tic-Tac-Toe',1],['mem','🧠','Memory',1],['tap','⚡','Tap Rush',1],['chess','♟️','Chess'],['rps','✊','Rock Paper Scissors'],['2048','🔢','2048'],['snake','🐍','Snake'],['blk','🧱','Block Puzzle'],['pong','🏓','Pong'],['aim','🎯','Aim Trainer'],['mine','💣','Minesweeper'],['c4','🔴','Connect Four'],['bj','🃏','Blackjack'],['race','🏁','Racing'],['slide','🧩','Sliding Puzzle'],['word','🔤','Word Guess'],['slot','🎰','Lucky Slots'],['math','🧮','Math Rush'],['flap','🐦','Flappy'],['chk','⚪','Checkers'],['dice','🎲','Dice Duel'],['col','🌈','Color Match'],['shoot','🚀','Space Shooter'],['stack','🏗️','Stack Tower']];
+const IMG={},PLAY=G.filter(g=>g[3]).map(g=>g[0]),gname=id=>G.find(x=>x[0]===id)[2];
+const EM=['🦊','🐼','🐯','🦁','🐸','🐙','🦄'],GR=['#f97316,#ef4444','#06b6d4,#3b82f6','#a855f7,#ec4899','#22c55e,#14b8a6','#eab308,#f97316','#6366f1,#8b5cf6','#f43f5e,#fb7185'];
+
+/* ---------- players (demo until Supabase) ---------- */
+const DEMO=['Aria','Neo','Luna','Max','Zed','Kira','Ravi','Mila','Orion'].map((n,i)=>({id:1001+i,name:n,e:i%7,bio:'Let us play! 🎮',streak:3+i*5%27,created:Date.now()-(40+i*170)*864e5,pts:{ttt:100-i*9,mem:92-i*7,tap:40+i*37%60}}));
+const ME=()=>({id:S.id,me:1,name:NAME,bio:S.bio,streak:cur(),pts:S.pts,created:S.created});
+const ALL=()=>[ME()].concat(DEMO);
+const board=g=>ALL().filter(p=>p.pts[g]!=null).sort((a,b)=>b.pts[g]-a.pts[g]);
+const total=p=>Object.values(p.pts).reduce((a,b)=>a+b,0);
+const place=(p,g)=>board(g).findIndex(x=>x.id===p.id)+1;
+const rank=p=>{let m=99;PLAY.forEach(g=>{const x=place(p,g);if(x&&x<m)m=x});return m};
+
+/* ---------- avatars: gold / epic purple / silver ring for top 1-2-3 ---------- */
+const pic=(a,s,c)=>{let st=`width:${s}px;height:${s}px;font-size:${s*.5}px;`,h='';
+if(a==='tg'&&U.photo_url)st+=`background-image:url('${U.photo_url}')`;
+else if(a==='gal'&&S.gal)st+=`background-image:url('${S.gal}')`;
+else{const i=a[0]==='a'?+a.slice(1):0;st+=`background:linear-gradient(135deg,${GR[i]})`;h=EM[i]}
+return `<div class="av ${c||''}" style="${st}">${h}</div>`};
+const av=(p,s)=>{const r=rank(p);return pic(p.me?S.ava:'a'+p.e,s||44,r<4?'r'+r:'')};
+
+/* ---------- achievements ---------- */
+const ACH=()=>{const d=days();return[{id:'y1',i:'🎂',y:1,ok:d>=365},{id:'y2',i:'🥈',y:2,ok:d>=730},{id:'y3',i:'🥉',y:3,ok:d>=1095},{id:'y4',i:'👑',y:4,ok:d>=1460},{id:'g1',i:'🎮',ok:S.played>=1},{id:'g10',i:'🕹️',ok:S.played>=10},{id:'s3',i:'🔥',ok:S.bs>=3},{id:'s7',i:'⚡',ok:S.bs>=7},{id:'s30',i:'🌋',ok:S.bs>=30},{id:'t3',i:'🏅',ok:rank(ME())<4},{id:'f1',i:'🤝',ok:S.fr.length>=1}]};
+const aname=a=>a.y?yr(a.y):t('a_'+a.id);
+const pinT=id=>{const i=S.pin.indexOf(id);if(i>=0)S.pin.splice(i,1);else if(S.pin.length>=3)return toast(t('max3'));else if(/^y/.test(id)&&S.pin.some(x=>/^y/.test(x)))return toast(t('oneY'));else S.pin.push(id);save();draw()};
+
+/* ---------- sound ---------- */
+let AC,MT,GT,TO;
+const beep=(f,d,v)=>{if(!S.set.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();d=d||.12;o.frequency.value=f;g.gain.value=v||.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
+const SND={tap:()=>beep(520),ok:()=>{beep(660);setTimeout(()=>beep(880),110)},bad:()=>beep(180,.3)};
+const music=on=>{clearInterval(MT);if(!on||!S.set.mus)return;const n=[392,494,587,494,440,523,659,523];let i=0;MT=setInterval(()=>beep(n[i++%8],.35,.03),420)};
+
+/* ---------- ui helpers ---------- */
+const toast=m=>{const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(TO);TO=setTimeout(()=>e.style.display='none',1800)};
+const sheet=h=>{$('#sheet').innerHTML='<div class="sh glass">'+h+'</div>';$('#sheet').classList.add('on')};
+const shut=()=>{clearInterval(GT);music(0);$('#sheet').classList.remove('on')};
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')shut()};
+const hdr=()=>{$('#hd').innerHTML=`<div onclick="tab('profile')">${av(ME(),38)}</div><div class="sp"><b>${esc(NAME)}</b><div class="mut" style="font-size:12px">ID ${S.id}</div></div><span class="chip">🔥 ${cur()}</span><button class="chip" onclick="sets()">⚙️</button>`};
+const TABS=['games','rating','friends','chat','profile','rand'],IC=['🎮','🏆','👥','💬','👤','🎁'],V={};
+let CT='games',RG='all',CH=0;
+const tab=k=>{CT=k;CH=0;draw();scrollTo(0,0)};
+const draw=()=>{hdr();$('#nav').innerHTML=TABS.map((k,i)=>`<button class="${k===CT?'on':''}" onclick="tab('${k}')"><b>${IC[i]}</b>${t(k==='rand'?'nr':k)}</button>`).join('');$('#view').innerHTML=V[CT]();if(CT==='rand')pl()};
+
+/* ---------- tabs ---------- */
+V.games=()=>`<h2>🎮 ${t('games')}</h2><div class="grid">${G.map((g,i)=>`<div class="glass gc${g[3]?'':' lock'}" onclick="go('${g[0]}')"><div class="im" style="${IMG[g[0]]?`background-image:url('${IMG[g[0]]}')`:`background:linear-gradient(135deg,${GR[i%7]})`}">${IMG[g[0]]?'':g[1]}</div><p>${g[2]}</p><small>${g[3]?'▶ '+t('play'):t('soon')}</small></div>`).join('')}</div>`;
+
+V.rating=()=>{const g=RG,me=ME(),list=g==='all'?ALL().sort((a,b)=>total(b)-total(a)).slice(0,50):g==='st'?ALL().sort((a,b)=>b.streak-a.streak).slice(0,50):board(g).slice(0,10),val=p=>g==='all'?total(p):g==='st'?'🔥 '+p.streak:p.pts[g],mp=PLAY.includes(g)?place(me,g):0,chips=[['all','🏆 Top 50'],['st','🔥 '+t('streak')]].concat(G.filter(x=>x[3]).map(x=>[x[0],x[1]+' '+x[2]]));
+return `<h2>🏆 ${t('rating')}</h2><div class="chips">${chips.map(c=>`<button class="chip${c[0]===g?' on':''}" onclick="RG='${c[0]}';draw()">${c[1]}</button>`).join('')}</div><div class="glass card">${list.map((p,i)=>`<div class="row" style="padding:7px 0" onclick="prof(${p.id})"><b style="width:28px">${i<3?medal(i+1):i+1}</b>${av(p,40)}<b class="sp">${esc(p.name)}${p.me?' 👈':''}</b><b>${val(p)}</b></div>`).join('')||'—'}</div>${mp&&mp<11?`<button class="btn s" onclick="S.top['${g}']=S.top['${g}']===false;save();draw()">${S.top[g]===false?t('showP'):t('hideP')}</button>`:''}`};
+
+V.profile=()=>{const m=ME(),A=ACH(),tp=PLAY.filter(g=>{const x=place(m,g);return x&&x<11&&S.top[g]!==false});
+return `<div class="glass card" style="text-align:center"><div style="text-align:right"><button class="chip" onclick="editP()">✏️ ${t('edit')}</button></div><div style="display:flex;justify-content:center;margin:-6px 0 10px">${av(m,96)}</div><h2 style="margin:0">${esc(NAME)}</h2><div class="mut">${U.username?'@'+esc(U.username)+' · ':''}ID ${S.id}</div><p>${S.bio?esc(S.bio):'<span class="mut">'+t('bioPh')+'</span>'}</p><div class="chips" style="justify-content:center"><span class="chip">🔥 ${cur()}</span><span class="chip">🏆 ${S.bs}</span><span class="chip">🎮 ${S.played}</span></div></div>
+<div class="glass card"><b>⭐ ${t('pinned')}</b><div class="chips" style="margin-top:8px">${S.pin.map(id=>{const a=A.find(x=>x.id===id);return a?`<span class="chip">${a.i} ${aname(a)}</span>`:''}).join('')||'<span class="mut">'+t('pin3')+'</span>'}</div></div>
+<div class="glass card"><b>🏅 ${t('tops')}</b><div class="chips" style="margin-top:8px">${tp.map(g=>`<button class="chip" onclick="RG='${g}';tab('rating')">${medal(place(m,g))} #${place(m,g)} ${gname(g)}</button>`).join('')||'<span class="mut">—</span>'}</div></div>
+<div class="glass card"><b>🎖 ${t('ach')}</b>${A.map(a=>`<div class="row${a.ok?'':' lock'}" style="padding:7px 0"><span style="font-size:26px">${a.i}</span><div class="sp"><b>${aname(a)}</b>${a.y?`<div class="mut">${Math.min(days(),365*a.y)} / ${365*a.y} ${t('days')}</div>`:''}</div>${a.ok?`<button class="chip" onclick="pinT('${a.id}')">${S.pin.includes(a.id)?'📌':'☆'}</button>`:'🔒'}</div>`).join('')}</div>`};
+
+V.friends=()=>`<h2>👥 ${t('friends')}</h2><div class="glass card"><div class="row"><input id="fid" inputmode="numeric" placeholder="${t('findId')}" style="margin:0"><button class="btn" onclick="fnd()">🔍</button></div><div id="fres"></div></div><div class="glass card"><div class="row"><button class="btn sp" onclick="inv()">✈️ ${t('invite')}</button><button class="btn s" onclick="cp()">🔗</button></div></div><div class="glass card"><b>${t('myF')} (${S.fr.length})</b>${S.fr.map(id=>{const p=ALL().find(x=>x.id===id);return p?`<div class="row" style="padding:7px 0" onclick="prof(${id})">${av(p,40)}<b class="sp">${esc(p.name)}</b><span class="mut">ID ${id}</span></div>`:''}).join('')||'<div class="mut">'+t('noF')+'</div>'}</div>`;
+
+V.chat=()=>{if(CH){const p=ALL().find(x=>x.id===CH);if(p)return `<div class="row"><button class="chip" onclick="CH=0;draw()">←</button>${av(p,36)}<b>${esc(p.name)}</b></div><div class="glass card" style="margin-top:10px;min-height:45vh">${(S.chat[CH]||[]).map(x=>`<div style="text-align:right;margin:6px 0"><span class="chip">${esc(x)}</span></div>`).join('')}</div><div class="row"><input id="msg" placeholder="${t('msgPh')}" style="margin:0"><button class="btn" onclick="send()">➤</button></div>`}
+return `<h2>💬 ${t('chat')}</h2><div class="glass card">${S.fr.map(id=>{const p=ALL().find(x=>x.id===id);return p?`<div class="row" style="padding:7px 0" onclick="CH=${id};draw()">${av(p,40)}<b class="sp">${esc(p.name)}</b>›</div>`:''}).join('')||'<span class="mut">'+t('noF')+'</span>'}</div><div class="mut">${t('grp')}</div>`};
+
+V.rand=()=>`<h2>🎁 ${t('rand')}</h2><div class="glass card"><div class="mut">${t('media')}</div><input type="file" id="gm" accept="image/*"><input id="gt" placeholder="${t('title')}"><textarea id="gd" rows="3" placeholder="${t('desc')}"></textarea><input id="gp" placeholder="${t('prize')}"><input id="gc" type="number" min="1" placeholder="${t('prizeCnt')}"><div class="row"><input id="gw" type="number" min="1" placeholder="${t('winners')}" oninput="pl()"><label class="row mut" style="white-space:nowrap"><input type="checkbox" id="gu" style="width:auto;margin:0" onchange="pl()"> ∞</label></div><div id="gpl"></div><button class="btn" style="width:100%" onclick="mkG()">✅ ${t('create')}</button></div><b>${t('mine')}</b>${S.gw.map(g=>`<div class="glass card" style="margin-top:8px"><div class="row">${g.m?`<img src="${g.m}" style="width:48px;height:48px;border-radius:12px;object-fit:cover">`:'🎁'}<div class="sp"><b>${esc(g.t)}</b><div class="mut">${esc(g.p)} · ${g.u?'∞':esc(g.w)}</div></div><button class="chip" onclick="toast(t('soon'))">${t('pub')}</button></div></div>`).join('')}`;
+
+/* ---------- actions ---------- */
+const go=id=>G.find(x=>x[0]===id)[3]?play(id):toast(t('soon'));
+const prof=id=>{const p=ALL().find(x=>x.id===id);if(!p)return;const y=Math.min(4,Math.floor((Date.now()-p.created)/864e5/365)),tp=PLAY.filter(g=>{const x=place(p,g);return x&&x<11});
+sheet(`<div style="text-align:center"><div style="display:flex;justify-content:center">${av(p,88)}</div><h2 style="margin:8px 0 0">${esc(p.name)}</h2><div class="mut">ID ${p.id}</div><p>${esc(p.bio)}</p><div class="chips" style="justify-content:center;flex-wrap:wrap"><span class="chip">🔥 ${p.streak}</span><span class="chip">⭐ ${total(p)}</span>${y?`<span class="chip">🎂 ${yr(y)}</span>`:''}${tp.map(g=>`<span class="chip">${medal(place(p,g))} #${place(p,g)} ${gname(g)}</span>`).join('')}</div>${p.me?'':`<button class="btn" onclick="addF(${p.id})">➕ ${t('add')}</button>`}</div>`)};
+const addF=id=>{if(id===S.id)return;if(S.fr.includes(id))return toast(t('added'));S.fr.push(id);save();toast(t('added'));shut();draw()};
+const fnd=()=>{const p=ALL().find(x=>x.id===+$('#fid').value);$('#fres').innerHTML=p?`<div class="row" style="padding-top:10px" onclick="prof(${p.id})">${av(p,40)}<b class="sp">${esc(p.name)}</b><button class="btn" onclick="event.stopPropagation();addF(${p.id})">➕ ${t('add')}</button></div>`:'<div class="mut" style="padding-top:8px">'+t('nf')+'</div>'};
+const lnk=()=>'https://t.me/'+BOT+'?startapp=ref_'+S.id;
+const inv=()=>{const u='https://t.me/share/url?url='+encodeURIComponent(lnk())+'&text='+encodeURIComponent(t('invTxt'));tg&&tg.openTelegramLink?tg.openTelegramLink(u):window.open(u)};
+const cp=()=>{try{navigator.clipboard.writeText(lnk());toast(t('copied'))}catch(e){}};
+const send=()=>{const v=$('#msg').value.trim();if(!v)return;(S.chat[CH]=S.chat[CH]||[]).push(v);save();draw()};
+const pl=()=>{const e=$('#gpl');if(!e)return;const old=[].map.call(document.querySelectorAll('.gpl'),x=>x.value),n=$('#gu').checked?3:Math.min(10,Math.max(1,+$('#gw').value||1));e.innerHTML=Array.from({length:n},(_,i)=>`<input class="gpl" value="${esc(old[i]||'')}" placeholder="${t('place')} ${i+1}">`).join('')};
+const mkG=()=>{const f=$('#gm').files[0],mk=m=>{const n=$('#gt').value.trim();if(!n)return toast(t('title'));S.gw.unshift({t:n,d:$('#gd').value,p:$('#gp').value,c:$('#gc').value,u:$('#gu').checked,w:$('#gw').value,pr:[].map.call(document.querySelectorAll('.gpl'),x=>x.value),m});save();toast(t('created'));draw()};
+if(!f)return mk('');if(f.size>15e5)return toast('≤ 1.5 MB');const r=new FileReader();r.onload=()=>mk(r.result);r.readAsDataURL(f)};
+const sets=()=>sheet(`<h2>⚙️ ${t('settings')}</h2><div class="mut">${t('lang')}</div><select onchange="S.set.lang=L=this.value;save();shut();draw()">${Object.keys(T).map(k=>`<option value="${k}"${k===L?' selected':''}>${LN[k]}</option>`).join('')}</select>${[['snd','sound'],['mus','music'],['nt','notif']].map(a=>`<label class="row" style="padding:8px 0"><span class="sp">${t(a[1])}</span><input type="checkbox" style="width:auto;margin:0" ${S.set[a[0]]?'checked':''} onchange="S.set.${a[0]}=this.checked?1:0;save()"></label>`).join('')}`);
+const setA=a=>{S.bio=$('#bio').value.slice(0,200);S.ava=a;save();editP();hdr()};
+const editP=()=>sheet(`<h2>✏️ ${t('edit')}</h2><textarea id="bio" rows="3" maxlength="200" placeholder="${t('bioPh')}">${esc(S.bio)}</textarea><div class="mut">${t('photo')}</div><div class="chips" style="padding:10px 4px">${['tg','a0','a1','a2','a3','a4','a5','a6'].map(a=>`<div class="${S.ava===a?'sel':''}" onclick="setA('${a}')">${pic(a,46)}</div>`).join('')}<label class="chip">🖼 ${t('gallery')}<input type="file" accept="image/*" hidden onchange="gal(this)"></label></div><button class="btn" style="width:100%" onclick="S.bio=$('#bio').value.slice(0,200);save();shut();draw()">${t('save')}</button>`);
+const gal=i=>{const f=i.files[0];if(!f)return;S.bio=$('#bio').value.slice(0,200);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,256/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.gal=c.toDataURL('image/jpeg',.8);S.ava='gal';save();editP();hdr()};im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- games ---------- */
+const GM={};
+const play=id=>{const g=G.find(x=>x[0]===id);clearInterval(GT);music(1);sheet(`<div class="row"><h2 class="sp">${g[1]} ${g[2]}</h2><button class="chip" onclick="shut()">✕</button></div><div id="gb"></div>`);GM[id]()};
+const done=(id,pts,msg)=>{clearInterval(GT);music(0);const n0=ACH().filter(a=>a.ok).length;mark();S.played++;S.pts[id]=Math.max(S.pts[id]||0,pts);save();pts>=50?SND.ok():SND.bad();if(ACH().filter(a=>a.ok).length>n0)toast('🎖 '+t('newA'));hdr();const e=$('#gb');if(e)e.innerHTML=`<div style="text-align:center"><div style="font-size:52px">${msg}</div><h2>+${pts}</h2><div class="row"><button class="btn sp" onclick="play('${id}')">${t('again')}</button><button class="btn s" onclick="shut();draw()">${t('close')}</button></div></div>`};
+
+GM.ttt=()=>{let b=Array(9).fill(''),end=0,busy=0;const LS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const W=()=>{for(const l of LS)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]];return b.includes('')?'':'D'};
+const fr=()=>b.map((v,i)=>v?-1:i).filter(i=>i>=0);
+const fw=m=>{for(const i of fr()){b[i]=m;const w=W()===m;b[i]='';if(w)return i}return -1};
+const r=()=>{const e=$('#gb');if(e)e.innerHTML=`<div class="ttt">${b.map((v,i)=>`<button onclick="TT(${i})">${v}</button>`).join('')}</div>`};
+const chk=()=>{const w=W();if(!w)return 0;end=1;setTimeout(()=>done('ttt',w==='X'?100:w==='D'?40:10,w==='X'?'🏆':w==='D'?'🤝':'😵'),500);return 1};
+window.TT=i=>{if(end||busy||b[i])return;b[i]='X';SND.tap();r();if(chk())return;busy=1;setTimeout(()=>{let m=fw('O');if(m<0)m=fw('X');if(m<0){const f=fr();m=b[4]?f[Math.random()*f.length|0]:4}b[m]='O';busy=0;SND.tap();r();chk()},300)};
+r()};
+
+GM.mem=()=>{const e=['🍎','🍋','🍇','🍒','🥝','🍉'],c=e.concat(e).sort(()=>Math.random()-.5),m=[];let o=[],mv=0;
+const r=()=>{const x=$('#gb');if(x)x.innerHTML=`<div class="mut">${t('moves')}: ${mv}</div><div class="mem">${c.map((v,i)=>`<button onclick="MM(${i})">${m[i]||o.includes(i)?v:'❔'}</button>`).join('')}</div>`};
+window.MM=i=>{if(o.length>1||m[i]||o.includes(i))return;o.push(i);SND.tap();r();if(o.length<2)return;mv++;const a=o[0],b=o[1];if(c[a]===c[b]){m[a]=m[b]=1;o=[];SND.ok();r();if(m.filter(Boolean).length===12)setTimeout(()=>done('mem',Math.max(10,100-(mv-6)*8),'🧠'),500)}else setTimeout(()=>{o=[];r()},700)};
+r()};
+
+GM.tap=()=>{let n=0,s=10;$('#gb').innerHTML=`<div style="text-align:center"><div class="mut" id="ts">⏱ 10s</div><h2 id="tn">0</h2><button class="tap" onclick="TP()">👆</button></div>`;
+window.TP=()=>{if(s<=0)return;$('#tn').textContent=++n;SND.tap()};
+GT=setInterval(()=>{s--;const e=$('#ts');if(e)e.textContent='⏱ '+s+'s';if(s<=0)done('tap',Math.min(100,n*2),'⚡')},1000)};
+
+draw();
+</script></body></html>
